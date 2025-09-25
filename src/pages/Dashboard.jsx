@@ -6,6 +6,9 @@ export default function Dashboard() {
   const { userBookings, cancelBooking } = useBookings()
   const [confirmId, setConfirmId] = useState(null)
 
+  // ✅ State for image preview
+  const [previewImage, setPreviewImage] = useState(null)
+
   return (
     <main className="container">
       <h2>My Bookings</h2>
@@ -30,11 +33,13 @@ export default function Dashboard() {
                   src={b.spaceImage}
                   alt={b.spaceName}
                   style={{
-                    width: 140,
-                    height: 100,
+                    width: 190,
+                    height: 150,
                     objectFit: 'cover',
                     borderRadius: 8,
+                    cursor: 'pointer',
                   }}
+                  onClick={() => setPreviewImage(b.spaceImage)}
                 />
               )}
 
@@ -62,6 +67,7 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* ✅ Cancel confirmation modal */}
       {confirmId && (
         <Modal onClose={() => setConfirmId(null)}>
           <h3>Confirm cancellation</h3>
@@ -84,6 +90,23 @@ export default function Dashboard() {
             </button>
           </div>
         </Modal>
+      )}
+
+      {/* ✅ Image Preview Modal */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          onClick={() => setPreviewImage(null)} // click background to close
+        >
+          <div className="relative max-w-3xl w-full px-4">
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="w-full max-h-[80vh] object-contain rounded-lg"
+            />
+            
+          </div>
+        </div>
       )}
     </main>
   )

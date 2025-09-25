@@ -101,22 +101,12 @@ export default function SpaceDetail() {
           className="fixed inset-0 bg-black/70 flex items-center justify-center z-50"
           onClick={() => setSelectedImage(null)} // close when clicking outside
         >
-          <div
-            className="relative w-[90vw] h-[80vh] flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()} // stop closing when clicking image
-          >
-            <button
-              className="absolute top-4 right-6 text-white text-3xl font-bold hover:text-gray-300"
-              onClick={() => setSelectedImage(null)}
-            >
-              ×
-            </button>
+          
             <img
               src={selectedImage}
               alt="Preview"
-              className="rounded-lg shadow-lg w-full h-full object-contain"
+              className="w-full max-h-[75vh] object-contain rounded-lg"
             />
-          </div>
         </div>
       )}
     </main>
