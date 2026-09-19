@@ -1,37 +1,65 @@
 import React, { useState } from 'react'
-import { useBookings } from '../contexts/BookingContext'
+import { useBookings } from '../hooks/useBookings'
+import Button from './Button'
+
+// How far in advance a booking can be made. Prevents someone from picking a
+// date years out for a slot that will never realistically be honored.
+const MAX_ADVANCE_DAYS = 90
+const NOTE_MAX_LENGTH = 200
+
+function toDateInputValue(date) {
+  return date.toISOString().split('T')[0]
+}
 
 export default function BookingForm({ space, onClose }) {
   const { addBooking, userBookings } = useBookings()
   const [date, setDate] = useState('')
   const [timeSlot, setTimeSlot] = useState('')
   const [note, setNote] = useState('')
-  const [error, setError] = useState(null)
+  const [dateError, setDateError] = useState(null)
+  const [formError, setFormError] = useState(null)
   const [success, setSuccess] = useState(null)
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const maxDate = new Date(today)
+  maxDate.setDate(maxDate.getDate() + MAX_ADVANCE_DAYS)
+
+  function validateDate(value) {
+    if (!value) return null
+    const selected = new Date(value)
+    if (selected < today) {
+      return 'Please select today or a future date.'
+    }
+    if (selected > maxDate) {
+      return `Bookings can only be made up to ${MAX_ADVANCE_DAYS} days in advance.`
+    }
+    return null
+  }
+
+  function handleDateChange(e) {
+    const value = e.target.value
+    setDate(value)
+    setDateError(validateDate(value))
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setError(null)
+    setFormError(null)
     setSuccess(null)
 
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const selectedDate = new Date(date)
-
-    if (selectedDate < today) {
-      setError('⚠️ You cannot book a past date. Please select today or a future date.')
+    const dateValidationError = validateDate(date)
+    if (dateValidationError) {
+      setDateError(dateValidationError)
       return
     }
 
     const alreadyBooked = userBookings.some(
-      (b) =>
-        b.spaceId === space.id &&
-        b.date === date &&
-        b.timeSlot === timeSlot
+      (b) => b.spaceId === space.id && b.date === date && b.timeSlot === timeSlot
     )
 
     if (alreadyBooked) {
-      setError('⚠️ You already booked this space for the same date and time.')
+      setFormError('You already booked this space for the same date and time.')
       return
     }
 
@@ -43,69 +71,82 @@ export default function BookingForm({ space, onClose }) {
       date,
       timeSlot,
       price: space.price,
-      note,
+      note: note.trim(),
     }
 
     addBooking(newBooking)
-    setSuccess('✅ Booking confirmed! Check "My Bookings" to view details.')
+    setSuccess('Booking confirmed! Check "My Bookings" to view details.')
 
     if (onClose) {
-      setTimeout(() => {
-        onClose()
-      }, 1500)
+      setTimeout(onClose, 1500)
     }
 
     setDate('')
     setTimeSlot('')
     setNote('')
+    setDateError(null)
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[var(--card)] rounded-xl shadow-xl border border-white/20 p-6 space-y-5 w-full"
+      className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-border"
     >
-      <h3 className="text-xl font-semibold text-white mb-3">Book this space</h3>
+      <h3 className="text-lg font-bold text-coffee-900">Book this space</h3>
 
-      {/* Error Message */}
-      {error && (
-        <div className="bg-red-100 text-red-800 px-4 py-2 rounded-md text-sm font-medium shadow-sm">
-          {error}
+      {formError && (
+        <div className="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-700">
+          {formError}
         </div>
       )}
-
-      {/* Success Message */}
       {success && (
-        <div className="bg-green-100 text-green-800 px-4 py-2 rounded-md text-sm font-medium shadow-sm">
+        <div className="rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700">
           {success}
         </div>
       )}
 
-      {/* Date + Time Slot in one row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-white/80 mb-1">Date</label>
+          <label htmlFor="booking-date" className="mb-1 block text-sm font-medium text-coffee-700">
+            Date
+          </label>
           <input
+            id="booking-date"
             type="date"
             value={date}
-            min={new Date().toISOString().split('T')[0]}
-            onChange={(e) => setDate(e.target.value)}
+            min={toDateInputValue(today)}
+            max={toDateInputValue(maxDate)}
+            onChange={handleDateChange}
             required
-            className="w-full px-3 py-2 bg-white/90 text-gray-800 border rounded-lg focus:ring-2 focus:ring-[var(--accent)] focus:outline-none"
+            aria-invalid={Boolean(dateError)}
+            aria-describedby={dateError ? 'booking-date-error' : undefined}
+            className={`w-full rounded-lg border bg-cream px-3 py-2 text-coffee-900 focus:outline-none focus:ring-2 ${
+              dateError
+                ? 'border-red-400 focus:border-red-500 focus:ring-red-400/30'
+                : 'border-border focus:border-terracotta-600 focus:ring-terracotta-600/30'
+            }`}
           />
+          {dateError && (
+            <p id="booking-date-error" className="mt-1 text-xs font-medium text-red-600">
+              {dateError}
+            </p>
+          )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-white/80 mb-1">Time Slot</label>
+          <label htmlFor="booking-slot" className="mb-1 block text-sm font-medium text-coffee-700">
+            Time Slot
+          </label>
           <select
+            id="booking-slot"
             value={timeSlot}
             onChange={(e) => setTimeSlot(e.target.value)}
             required
-            className="w-full px-3 py-2 bg-white/90 text-gray-800 border rounded-lg focus:ring-2 focus:ring-[var(--accent)] focus:outline-none"
+            className="w-full rounded-lg border border-border bg-cream px-3 py-2 text-coffee-900 focus:border-terracotta-600 focus:outline-none focus:ring-2 focus:ring-terracotta-600/30"
           >
             <option value="">-- Select --</option>
-            {space.time_slots?.map((slot, index) => (
-              <option key={index} value={slot}>
+            {space.time_slots?.map((slot) => (
+              <option key={slot} value={slot}>
                 {slot}
               </option>
             ))}
@@ -113,34 +154,34 @@ export default function BookingForm({ space, onClose }) {
         </div>
       </div>
 
-      {/* Note */}
       <div>
-        <label className="block text-sm font-medium text-white/80 mb-1">Note (optional)</label>
+        <div className="mb-1 flex items-center justify-between">
+          <label htmlFor="booking-note" className="block text-sm font-medium text-coffee-700">
+            Note (optional)
+          </label>
+          <span className="text-xs text-coffee-500">
+            {note.length}/{NOTE_MAX_LENGTH}
+          </span>
+        </div>
         <textarea
+          id="booking-note"
           value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="w-full px-3 py-2 bg-white/90 text-gray-800 border rounded-lg focus:ring-2 focus:ring-[var(--accent)] focus:outline-none"
+          onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX_LENGTH))}
+          maxLength={NOTE_MAX_LENGTH}
+          rows={2}
+          placeholder="e.g. window seat, arriving a few minutes late"
+          className="w-full rounded-lg border border-border bg-cream px-3 py-2 text-coffee-900 focus:border-terracotta-600 focus:outline-none focus:ring-2 focus:ring-terracotta-600/30"
         />
       </div>
 
-      {/* Total */}
-      <div className="text-right text-lg font-semibold text-white">
-        Total: <span className="text-[var(#fffff)]">₱{space.price}</span>
+      <div className="flex items-center justify-between border-t border-border pt-4">
+        <div className="text-lg font-bold text-coffee-900">
+          Total: <span className="text-terracotta-600">₱{space.price}</span>
+        </div>
+        <Button type="submit" disabled={Boolean(dateError)}>
+          Confirm Booking
+        </Button>
       </div>
-
-    {/* Footer */}
-<div className="flex items-center justify-center h-20 -mx-6 -mb-6 
-                bg-[#833714] border-t border-white/10 rounded-b-xl">
-  <button
-    type="submit"
-    className="px-6 py-3 rounded-lg font-semibold bg-[var(--card)] text-white 
-               hover:bg-[var(--accent)] transition-all hover:scale-[1.03] shadow-lg"
-  >
-    Confirm Booking
-  </button>
-</div>
-
-
     </form>
   )
 }

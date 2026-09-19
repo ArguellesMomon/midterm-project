@@ -1,4 +1,5 @@
 import React from 'react'
+import Icon from './Icon'
 
 export default function SearchBar({
   value,
@@ -6,49 +7,18 @@ export default function SearchBar({
   placeholder = 'Search by name or location',
 }) {
   return (
-    <div style={{ marginBottom: 16, position: 'relative' }}>
-      {/* 🔍 Inline SVG Search Icon */}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth="2"
-        stroke="currentColor"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: 14,
-          transform: 'translateY(-50%)',
-          width: 18,
-          height: 18,
-          color: '#888',
-        }}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"
-        />
-      </svg>
-
+    <div className="relative">
+      <Icon
+        name="search"
+        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-coffee-500"
+      />
       <input
-        aria-label="search"
+        type="search"
+        aria-label="Search study spaces"
         placeholder={placeholder}
         value={value}
-        onChange={e => onChange(e.target.value)}
-        style={{
-          width: '100%',
-          padding: '12px 16px 12px 42px', // left space for icon
-          borderRadius: '999px',
-          border: '1px solid #ddd',
-          fontSize: '1rem',
-          backgroundColor: '#fff',
-          color: '#111',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-          transition: 'all 0.2s ease',
-        }}
-        onFocus={e => (e.target.style.boxShadow = '0 0 0 3px rgba(84,149,255,0.25)')}
-        onBlur={e => (e.target.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)')}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-full border border-transparent bg-white py-3 pl-12 pr-4 text-coffee-900 shadow-md transition focus:border-terracotta-600 focus:outline-none focus:ring-2 focus:ring-terracotta-600/30"
       />
     </div>
   )

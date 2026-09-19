@@ -1,130 +1,117 @@
-import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
+import React, { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import Container from './Container'
+import Button from './Button'
+import Icon from './Icon'
+
+const navLinkClasses = ({ isActive }) =>
+  `text-sm font-semibold transition-colors ${
+    isActive ? 'text-terracotta-600' : 'text-coffee-700 hover:text-terracotta-600'
+  }`
 
 export default function Header() {
   const { user, logout } = useAuth()
-  const nav = useNavigate()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   function handleLogout() {
     logout()
-    nav('/')
+    setMenuOpen(false)
+    navigate('/')
   }
 
   return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 1000,
-        width: '100%',                   
-        background: 'rgba(0,0,0,0.7)',
-        backdropFilter: 'blur(4px)',
-        padding: '14px 40px',
-        borderBottom: '1px solid rgba(255,255,255,0.1)',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}
-    >
-      {/* ✅ Brand */}
-<div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-  <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none' }}>
-    <div
-      style={{
-        width: '54px',
-        height: '54px',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-        flexShrink: 0,
-      }}
-    >
-      <img
-        src="/logo.png"
-        alt="StudySpot Logo"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-      />
-    </div>
-    <div>
-      <div
-        style={{
-          fontFamily: "'Poppins', sans-serif",
-          fontWeight: 700,
-          fontSize: '2rem',
-          color: 'white',
-          lineHeight: 1.2,
-          textShadow: '1px 1px 6px rgba(0,0,0,0.25)',
-        }}
-      >
-        StudySpot <span style={{ color: '#d29847' }}>PH</span>
-      </div>
-      <div
-        style={{
-          fontSize: '0.95rem',
-          color: 'rgba(255,255,255,0.8)',
-          fontFamily: "'Poppins', sans-serif",
-          fontWeight: 400,
-        }}
-      >
-        Discover • Book • Work • Study
-      </div>
-    </div>
-  </Link>
-</div>
-
-
-      {/* ✅ Navigation */}
-      <nav style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-        <Link to="/" style={{ color: 'white', fontWeight: 500, textDecoration: 'none' }}>
-          Home
-        </Link>
-        <Link to="/dashboard/my-bookings" style={{ color: 'white', fontWeight: 500, textDecoration: 'none' }}>
-          My Bookings
+    <header className="sticky top-0 z-50 border-b border-border bg-cream/90 backdrop-blur-md">
+      <Container className="flex items-center justify-between py-3">
+        <Link
+          to="/"
+          className="flex items-center gap-3"
+          onClick={() => setMenuOpen(false)}
+        >
+          <img
+            src="/logo.webp"
+            alt=""
+            className="h-11 w-11 rounded-xl object-cover shadow-sm"
+          />
+          <div className="leading-tight">
+            <div className="font-extrabold text-coffee-900">
+              StudySpot <span className="text-terracotta-600">PH</span>
+            </div>
+            <div className="hidden text-xs text-coffee-500 sm:block">
+              Discover • Book • Study
+            </div>
+          </div>
         </Link>
 
-        {user ? (
-          <>
-            <span style={{ fontSize: '0.9rem', color: '#d29847', fontWeight: 600 }}>
-              {user.username}
-            </span>
-            <button
-              onClick={handleLogout}
-              style={{
-                padding: '8px 16px',
-                background: '#b87333',
-                border: 'none',
-                borderRadius: '8px',
-                color: 'white',
-                cursor: 'pointer',
-                fontWeight: 600,
-                transition: '0.2s',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = '#a0602c')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = '#b87333')}
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-6 md:flex">
+          <NavLink to="/" className={navLinkClasses} end>
+            Home
+          </NavLink>
+          <NavLink to="/dashboard/my-bookings" className={navLinkClasses}>
+            My Bookings
+          </NavLink>
+
+          {user ? (
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-semibold text-terracotta-600">
+                {user.username}
+              </span>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                Logout
+              </Button>
+            </div>
+          ) : (
+            <Button to="/login" size="sm">
+              Login
+            </Button>
+          )}
+        </nav>
+
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-coffee-900 md:hidden"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <Icon name={menuOpen ? 'close' : 'menu'} className="h-6 w-6" />
+        </button>
+      </Container>
+
+      {/* Mobile nav panel */}
+      {menuOpen && (
+        <div className="border-t border-border bg-cream md:hidden">
+          <Container className="flex flex-col gap-4 py-4">
+            <NavLink to="/" className={navLinkClasses} end onClick={() => setMenuOpen(false)}>
+              Home
+            </NavLink>
+            <NavLink
+              to="/dashboard/my-bookings"
+              className={navLinkClasses}
+              onClick={() => setMenuOpen(false)}
             >
-              Logout
-            </button>
-          </>
-        ) : (
-          <Link
-            to="/login"
-            style={{
-              padding: '8px 16px',
-              background: '#b87333',
-              borderRadius: '8px',
-              fontWeight: 600,
-              color: 'white',
-              textDecoration: 'none',
-              transition: '0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#a0602c')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#b87333')}
-          >
-            Login
-          </Link>
-        )}
-      </nav>
+              My Bookings
+            </NavLink>
+            {user ? (
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-terracotta-600">
+                  {user.username}
+                </span>
+                <Button variant="outline" size="sm" onClick={handleLogout}>
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <Button to="/login" size="sm" onClick={() => setMenuOpen(false)}>
+                Login
+              </Button>
+            )}
+          </Container>
+        </div>
+      )}
     </header>
   )
 }

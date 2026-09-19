@@ -1,7 +1,6 @@
-import React, { createContext, useContext } from 'react'
+import React from 'react'
 import useLocalStorage from '../hooks/useLocalStorage'
-
-const AuthContext = createContext(null)
+import AuthContext from './auth-context'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useLocalStorage('ss_user', null)
@@ -10,9 +9,9 @@ export function AuthProvider({ children }) {
     if (username.trim()) {
       const u = { username }
       setUser(u)
-      return { success: true, user: u }   // ✅ now returns success
+      return { success: true, user: u }
     }
-    return { success: false, message: "Invalid username" }
+    return { success: false, message: 'Please enter a username.' }
   }
 
   const logout = () => setUser(null)
@@ -22,8 +21,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  return useContext(AuthContext)
 }

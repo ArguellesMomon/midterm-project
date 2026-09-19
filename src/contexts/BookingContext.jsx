@@ -1,49 +1,37 @@
-import React, { createContext, useContext, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import useLocalStorage from '../hooks/useLocalStorage'
-import { useAuth } from './AuthContext'
+import { useAuth } from '../hooks/useAuth'
+import BookingContext from './booking-context'
 
+export function BookingProvider({ children }) {
+  // Bookings are stored keyed by username -> array of bookings
+  const [bookingsMap, setBookingsMap] = useLocalStorage('ss_bookings', {})
+  const { user } = useAuth()
 
-const BookingContext = createContext(null)
+  const userBookings = useMemo(() => {
+    if (!user) return []
+    return bookingsMap[user.username] || []
+  }, [bookingsMap, user])
 
+  function addBooking(booking) {
+    if (!user) throw new Error('Not authenticated')
+    setBookingsMap((prev) => ({
+      ...prev,
+      [user.username]: [...(prev[user.username] || []), booking],
+    }))
+  }
 
-export function BookingProvider({ children }){
-// bookings keyed by username -> array
-const [bookingsMap, setBookingsMap] = useLocalStorage('ss_bookings', {})
-const { user } = useAuth()
+  function cancelBooking(bookingId) {
+    if (!user) throw new Error('Not authenticated')
+    setBookingsMap((prev) => ({
+      ...prev,
+      [user.username]: (prev[user.username] || []).filter((b) => b.id !== bookingId),
+    }))
+  }
 
-
-const userBookings = useMemo(()=>{
-if(!user) return []
-return bookingsMap[user.username] || []
-},[bookingsMap, user])
-
-
-function addBooking(booking){
-if(!user) throw new Error('Not authenticated')
-setBookingsMap(prev=>{
-const copy = {...prev}
-copy[user.username] = [...(copy[user.username]||[]), booking]
-return copy
-})
-}
-function cancelBooking(bookingId){
-if(!user) throw new Error('Not authenticated')
-setBookingsMap(prev=>{
-const copy = {...prev}
-copy[user.username] = (copy[user.username]||[]).filter(b=>b.id !== bookingId)
-return copy
-})
-}
-
-
-return (
-<BookingContext.Provider value={{userBookings, addBooking, cancelBooking}}>
-{children}
-</BookingContext.Provider>
-)
-}
-
-
-export function useBookings(){
-return useContext(BookingContext)
+  return (
+    <BookingContext.Provider value={{ userBookings, addBooking, cancelBooking }}>
+      {children}
+    </BookingContext.Provider>
+  )
 }

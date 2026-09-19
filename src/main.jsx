@@ -5,16 +5,21 @@ import App from './App'
 import './index.css'
 import { AuthProvider } from './contexts/AuthContext'
 import { BookingProvider } from './contexts/BookingContext'
-
+import { FavoritesProvider } from './contexts/FavoritesContext'
+import ErrorBoundary from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')).render(
-<React.StrictMode>
-<BrowserRouter>
-<AuthProvider>
-<BookingProvider>
-<App />
-</BookingProvider>
-</AuthProvider>
-</BrowserRouter>
-</React.StrictMode>
+  <React.StrictMode>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <BookingProvider>
+            <FavoritesProvider>
+              <App />
+            </FavoritesProvider>
+          </BookingProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
+  </React.StrictMode>
 )
